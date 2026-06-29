@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Invoice</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #e3f2fd, #f8fbff);
+      font-family: Arial;
+    }
+
+    .invoice {
+      max-width: 850px; /* 👈 BIGGER SIZE */
+      margin: 50px auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.18);
+      border-top: 6px solid #1565c0;
+    }
+
+    .title {
+      text-align: center;
+      font-weight: bold;
+      font-size: 34px;
+      color: #1565c0;
+      margin-bottom: 25px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px dashed #ccc;
+      padding-bottom: 15px;
+      font-size: 15px;
+    }
+
+    .header b {
+      color: #0d47a1;
+    }
+
+    /* ITEMS */
+    .items-box {
+      margin-top: 25px;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid #eee;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    .item-row:hover {
+      background: #f5faff;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .item-img {
+      width: 65px;
+      height: 65px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid #ddd;
+    }
+
+    .item-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .item-price {
+      font-weight: bold;
+      color: #2e7d32;
+    }
+
+    /* TOTAL SECTION */
+    .summary-box {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #f8fff8;
+      border: 1px solid #e0f2e0;
+    }
+
+    .row-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 22px;
+      font-weight: bold;
+      color: #1b5e20;
+      border-top: 2px dashed #ccc;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-print {
+      width: 100%;
+      margin-top: 25px;
+      padding: 12px;
+      font-weight: bold;
+      border-radius: 12px;
+      font-size: 18px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="invoice">
+
+  <div class="title">🧾 ShopEase Invoice</div>
+
+  <div class="header">
+    <div>
+      <b>Order ID:</b> #ORD12345<br>
+      <b>Date:</b> <span id="time"></span>
+    </div>
+
+    <div>
+      <b>Status:</b> <span style="color:green;font-weight:bold;">Paid ✔</span>
+    </div>
+  </div>
+
+  <!-- ITEMS -->
+  <div class="items-box" id="items"></div>
+
+  <!-- BILL SUMMARY -->
+  <div class="summary-box">
+
+    <div class="row-line">
+      <span>Product Total</span>
+      <span>₹ <span id="productTotal"></span></span>
+    </div>
+
+    <div class="row-line">
+      <span>Delivery Charge</span>
+      <span>₹ 40</span>
+    </div>
+
+    <div class="total-line">
+      <span>Grand Total</span>
+      <span>₹ <span id="grandTotal"></span></span>
+    </div>
+
+  </div>
+
+  <!-- BUTTONS -->
+  <button class="btn btn-primary btn-print" onclick="window.print()">
+    🖨️ Download / Print Bill
+  </button>
+
+  <a href="index.html" class="btn btn-success btn-print mt-2">
+    🏠 Back to Home
+  </a>
+
+</div>
+
+<script>
+const order = JSON.parse(localStorage.getItem("latestOrder")) || {};
+
+let itemsHTML = "";
+let productTotal = 0;
+
+(order.items || []).forEach(item => {
+  productTotal += Number(item.price);
+
+  itemsHTML += `
+    <div class="item-row">
+      <div class="item-left">
+        <img class="item-img" src="${item.image}">
+        <div class="item-name">${item.name}</div>
+      </div>
+      <div class="item-price">₹${item.price}</div>
+    </div>
+  `;
+});
+
+document.getElementById("items").innerHTML = itemsHTML;
+
+// PRODUCT TOTAL
+document.getElementById("productTotal").innerText = productTotal;
+
+// GRAND TOTAL = product + delivery
+const grandTotal = productTotal + 40;
+document.getElementById("grandTotal").innerText = grandTotal;
+
+// TIME
+document.getElementById("time").innerText =
+  order.time || new Date().toLocaleString();
+</script>
+
+</body>
+</html>

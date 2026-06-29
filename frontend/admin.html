@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #cce7ff, #e6f4ff, #f7fbff);
+      font-family: Arial;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #1565c0, #1e88e5);
+      color: white;
+    }
+
+    /* BOX */
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 25px 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      animation: fadeUp 0.5s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PRODUCT CARD */
+    .product-card {
+      border-radius: 15px;
+      background: linear-gradient(145deg, #ffffff, #eef7ff);
+      padding: 10px;
+      text-align: center;
+      transition: 0.3s;
+      height: 320px;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    /* ORDER CARD */
+    .order-card {
+      border-radius: 15px;
+      padding: 15px;
+      background: linear-gradient(145deg, #ffffff, #f0f8ff);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      margin-bottom: 15px;
+      transition: 0.3s;
+    }
+
+    .order-card:hover {
+      transform: scale(1.02);
+    }
+
+    /* STATUS BADGE */
+    .badge {
+      font-size: 13px;
+      padding: 6px 10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar p-3 d-flex justify-content-between">
+  <h4>🛠️ Admin Dashboard</h4>
+  <button onclick="logout()" class="btn btn-light">Logout</button>
+</nav>
+
+<div class="container">
+
+  <!-- ADD PRODUCT -->
+  <div class="box">
+    <h5>Add Product</h5>
+
+    <input id="name" class="form-control my-2" placeholder="Name">
+    <input id="price" class="form-control my-2" placeholder="Price">
+    <input id="image" class="form-control my-2" placeholder="Image URL">
+    <select id="category" class="form-control my-2">
+  <option value="electronics">Electronics</option>
+  <option value="fashion">Fashion</option>
+  <option value="home">Home Appliances</option>
+  <option value="stationary">Stationary</option>
+</select>
+
+    <button onclick="addProduct()" class="btn btn-primary w-100">
+      Add Product
+    </button>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="box">
+    <h5>Products</h5>
+    <div id="products" class="row"></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="box">
+    <h5>Orders</h5>
+    <div id="orders"></div>
+  </div>
+
+</div>
+
+<script>
+
+// LOAD PRODUCTS
+async function loadProducts(){
+  const res = await fetch("http://localhost:5000/products");
+  const data = await res.json();
+
+  let html = "";
+
+  data.forEach(p => {
+    html += `
+      <div class="col-md-3">
+        <div class="product-card shadow mb-3">
+
+          <img src="${p.image}">
+
+          <h6 class="mt-2 fw-bold text-primary">${p.name}</h6>
+          <p class="fw-bold">₹${p.price}</p>
+
+          <button onclick="deleteProduct('${p._id}')"
+            class="btn btn-danger btn-sm w-100">
+            Delete
+          </button>
+
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("products").innerHTML = html;
+}
+
+
+// ADD PRODUCT
+async function addProduct(){
+  await fetch("http://localhost:5000/add-product",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+  name: document.getElementById("name").value,
+  price: document.getElementById("price").value,
+  image: document.getElementById("image").value,
+  category: document.getElementById("category").value
+})
+  });
+
+  alert("Product Added ✅");
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("image").value = "";
+
+  loadProducts();
+}
+
+
+// DELETE PRODUCT
+async function deleteProduct(id){
+  await fetch(`http://localhost:5000/product/${id}`,{
+    method:"DELETE"
+  });
+
+  loadProducts();
+}
+
+
+// LOAD ORDERS
+async function loadOrders(){
+  const res = await fetch("http://localhost:5000/orders");
+  const data = await res.json();
+
+  let html = "";
+
+  data.forEach(o => {
+
+    let itemsHTML = "";
+    o.items.forEach(i => {
+      itemsHTML += `
+        <div class="d-flex align-items-center mb-2">
+          <img src="${i.image}" width="50" class="me-2">
+          <span>${i.name} - ₹${i.price}</span>
+        </div>
+      `;
+    });
+
+    let badgeColor = "secondary";
+    if(o.status === "Placed") badgeColor = "primary";
+    if(o.status === "Cancelled") badgeColor = "danger";
+    if(o.status === "Delivered") badgeColor = "success";
+
+    html += `
+      <div class="order-card">
+
+        <div class="d-flex justify-content-between">
+          <b>Order ID:</b> ${o._id}
+          <span class="badge bg-${badgeColor}">${o.status}</span>
+        </div>
+
+        <hr>
+
+        ${itemsHTML}
+
+        <hr>
+
+        <p><b>Total:</b> ₹${o.totalAmount}</p>
+        <p><b>Address:</b> ${o.address}</p>
+        <p><b>Date:</b> ${new Date(o.createdAt).toLocaleString()}</p>
+
+        <div class="mt-2">
+
+          <button class="btn btn-danger btn-sm"
+            onclick="cancelOrder('${o._id}')">
+            Cancel
+          </button>
+
+          <button class="btn btn-success btn-sm"
+            onclick="updateStatus('${o._id}','Delivered')">
+            Delivered
+          </button>
+
+        </div>
+
+      </div>
+    `;
+  });
+
+  document.getElementById("orders").innerHTML = html;
+}
+
+
+// CANCEL ORDER
+async function cancelOrder(id){
+  await fetch(`http://localhost:5000/order/cancel/${id}`,{
+    method:"PUT"
+  });
+
+  loadOrders();
+}
+
+
+// UPDATE STATUS
+async function updateStatus(id,status){
+  await fetch(`http://localhost:5000/order/status/${id}`,{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ status })
+  });
+
+  loadOrders();
+}
+
+
+// LOGOUT
+function logout(){
+  localStorage.removeItem("user");
+  window.location.href = "login.html";
+}
+
+
+// INIT
+loadProducts();
+loadOrders();
+
+</script>
+
+</body>
+</html>

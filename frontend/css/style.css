@@ -1,0 +1,21 @@
+body {
+  background: linear-gradient(to right, #f8f9fa, #e3f2fd);
+}
+.card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+.navbar {
+  background: linear-gradient(90deg, #007bff, #6610f2);
+}
+.btn-warning {
+  background-color: #ff9800;
+  border: none;
+}
+.btn-success {
+  background-color: #4caf50;
+  border: none;
+}

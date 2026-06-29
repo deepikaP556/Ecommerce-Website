@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Profile</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #d0eaff, #f5fbff);
+      font-family: Arial;
+      animation: fadePage 0.6s ease-in;
+    }
+
+    @keyframes fadePage {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #1565c0, #1e88e5);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: white;
+      color: #1565c0;
+      transform: scale(1.05);
+    }
+
+    /* PROFILE CARD */
+    .profile-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin-top: 40px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      text-align: center;
+      animation: slideUp 0.6s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* PROFILE IMAGE */
+    .profile-img {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #1e88e5;
+      margin-bottom: 10px;
+      transition: 0.3s;
+    }
+
+    .profile-img:hover {
+      transform: scale(1.08);
+    }
+
+    /* NAME */
+    .profile-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #0d47a1;
+    }
+
+    /* DETAILS */
+    .details {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .detail-item {
+      padding: 10px;
+      border-bottom: 1px dashed #ccc;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      transition: 0.3s;
+    }
+
+    .detail-item:hover {
+      background: #f1f9ff;
+      transform: scale(1.02);
+      border-radius: 6px;
+    }
+
+    .detail-item span:first-child {
+      font-weight: bold;
+      color: #1565c0;
+    }
+
+    /* BUTTONS */
+    .profile-actions {
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1e88e5, #1565c0);
+      border: none;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff4d4d, #d60000);
+      border: none;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar px-4 py-2">
+  <div class="d-flex align-items-center">
+    <span class="fs-3 me-2 text-white">🛍️</span>
+    <span class="brand-title">ShopEase</span>
+  </div>
+
+  <div class="nav-buttons">
+    <a href="index.html" class="nav-btn">Home</a>
+    <a href="cart.html" class="nav-btn">Cart</a>
+    <a href="wishlist.html" class="nav-btn">Wishlist</a>
+    <a href="orders.html" class="nav-btn">Orders</a>
+    <a href="profile.html" class="nav-btn">Profile</a>
+  </div>
+</nav>
+
+<!-- PROFILE -->
+<div class="container d-flex justify-content-center">
+  <div class="profile-card col-md-6">
+
+    <!-- IMAGE -->
+    <img src="girl.webp" class="profile-img">
+
+    <!-- NAME -->
+    <div class="profile-name" id="userName">Deepika</div>
+
+    <!-- DETAILS -->
+    <div class="details">
+
+      <div class="detail-item">
+        <span>Full Name:</span> <span id="userName2">Deepika</span>
+      </div>
+
+      <div class="detail-item">
+        <span>Email:</span> <span id="userEmail">deepika@gmail.com</span>
+      </div>
+
+      <div class="detail-item">
+        <span>Phone:</span> <span>+91 98765 43210</span>
+      </div>
+
+      <div class="detail-item">
+        <span>Address:</span> 
+        <span>123, MG Road, Hyderabad</span>
+      </div>
+
+      <div class="detail-item">
+        <span>City:</span> Hyderabad
+      </div>
+
+      <div class="detail-item">
+        <span>State:</span> Telangana
+      </div>
+
+      <div class="detail-item">
+        <span>Country:</span> India
+      </div>
+
+      <div class="detail-item">
+        <span>Pincode:</span> 500001
+      </div>
+
+      <div class="detail-item">
+        <span>Account Type:</span> Customer
+      </div>
+
+      <div class="detail-item">
+        <span>Member Since:</span> Jan 2024
+      </div>
+
+      <div class="detail-item">
+        <span>Total Orders:</span> 12
+      </div>
+
+      <div class="detail-item">
+        <span>Wishlist Items:</span> 5
+      </div>
+
+      <div class="detail-item">
+        <span>Last Login:</span> Today
+      </div>
+
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="profile-actions">
+      <button class="btn btn-primary me-2">Edit Profile</button>
+      <button class="btn btn-danger">Logout</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (user) {
+  document.getElementById("userName").innerText = user.name || "User";
+  document.getElementById("userName2").innerText = user.name || "User";
+  document.getElementById("userEmail").innerText = user.email || "";
+}
+
+// ================= EDIT PROFILE =================
+document.querySelector(".btn-primary").addEventListener("click", function () {
+  const newName = prompt("Enter new name:", user.name);
+  const newEmail = prompt("Enter new email:", user.email);
+
+  if (newName && newEmail) {
+    const updatedUser = {
+      ...user,
+      name: newName,
+      email: newEmail
+    };
+
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+
+    document.getElementById("userName").innerText = newName;
+    document.getElementById("userName2").innerText = newName;
+    document.getElementById("userEmail").innerText = newEmail;
+
+    alert("Profile updated successfully!");
+  }
+});
+
+// ================= LOGOUT =================
+document.querySelector(".btn-danger").addEventListener("click", function () {
+  localStorage.removeItem("user");
+  alert("Logged out successfully!");
+  window.location.href = "signup.html"; // ✅ redirect to signup page
+});
+</script>
+
+</body>
+</html>

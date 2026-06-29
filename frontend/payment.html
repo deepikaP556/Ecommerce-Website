@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Checkout Payment</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0f3ff, #f7fbff);
+      font-family: Arial;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* MAIN BOX */
+    .payment-box {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .title {
+      text-align: center;
+      font-weight: bold;
+      color: #0d47a1;
+      margin-bottom: 20px;
+    }
+
+    /* PAY BUTTON */
+    .btn-pay {
+      background: linear-gradient(135deg, #28a745, #1e7e34);
+      color: white;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+
+    .btn-pay:hover {
+      transform: scale(1.03);
+      box-shadow: 0 5px 15px rgba(0,255,0,0.3);
+    }
+
+    /* SUCCESS SCREEN */
+    .success {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+      animation: pop 0.5s ease-in-out;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .tick {
+      font-size: 70px;
+      color: green;
+      animation: bounce 1s infinite;
+    }
+
+    @keyframes bounce {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* SECTION HEADERS */
+    .section-title {
+      font-weight: bold;
+      margin-top: 15px;
+      margin-bottom: 10px;
+      color: #1976d2;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-dark px-3">
+  <div class="d-flex align-items-center">
+    <span class="text-white fs-4 me-2">🛍️</span>
+    <span class="text-white fw-bold">ShopEase Checkout</span>
+  </div>
+
+  <div>
+    <a href="index.html" class="btn btn-light mx-1">Home</a>
+    <a href="cart.html" class="btn btn-light mx-1">Cart</a>
+    <a href="wishlist.html" class="btn btn-light mx-1">Wishlist</a>
+  </div>
+</nav>
+
+<!-- PAYMENT BOX -->
+<div class="payment-box">
+
+  <div class="title">💳 Checkout Payment</div>
+
+  <!-- DELIVERY DETAILS -->
+  <div class="section-title">Delivery Details</div>
+
+  <input id="name" class="form-control mb-2" placeholder="Full Name">
+  <input id="address" class="form-control mb-2" placeholder="Address">
+  <input id="city" class="form-control mb-2" placeholder="City">
+  <input id="pincode" class="form-control mb-3" placeholder="Pincode">
+
+  <!-- PAYMENT DETAILS -->
+  <div class="section-title">Payment Details</div>
+
+  <input id="card" class="form-control mb-2" placeholder="Card Number (fake)">
+  <input id="expiry" class="form-control mb-2" placeholder="Expiry Date">
+  <input id="cvv" class="form-control mb-3" placeholder="CVV">
+
+  <!-- PAY BUTTON -->
+  <button class="btn-pay" onclick="payNow()">Pay Now</button>
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success" id="success">
+    <div class="tick">✔</div>
+    <h4>Order Placed Successfully!</h4>
+    <p>Redirecting to Orders...</p>
+  </div>
+
+</div>
+
+<script>
+async function payNow() {
+
+  const user = JSON.parse(localStorage.getItem("user"));
+  const cart = JSON.parse(localStorage.getItem("buyItems")) || [];
+
+  const address = document.getElementById("address").value;
+
+  if (!address) {
+    alert("Enter address");
+    return;
+  }
+
+  // calculate total
+  let total = 0;
+  cart.forEach(item => total += item.price);
+
+  // SAVE ORDER IN DB
+  await fetch("http://localhost:5000/order", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      userId: user._id,
+      items: cart,
+      totalAmount: total,
+      address: address
+    })
+  });
+
+  // store amount for success page
+  localStorage.setItem("orderAmount", total);
+
+  // redirect
+  window.location.href = "success.html";
+}
+</script>
+
+</body>
+</html>

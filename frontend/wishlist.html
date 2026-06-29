@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Wishlist</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #ffe6f0, #f7fbff);
+    }
+    /* NAVBAR */
+.navbar {
+  background: linear-gradient(90deg, #1565c0, #1e88e5);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* TITLE */
+.brand-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+  letter-spacing: 1px;
+}
+
+/* BUTTON CONTAINER */
+.nav-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+/* BUTTON STYLE */
+.nav-btn {
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-weight: 500;
+
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.2);
+
+  transition: 0.3s;
+}
+
+/* HOVER */
+.nav-btn:hover {
+  background: white;
+  color: #1565c0;
+  transform: translateY(-2px) scale(1.05);
+}
+    .wishlist-title {
+      text-align: center;
+      margin: 25px 0;
+      font-size: 30px;
+      font-weight: bold;
+      color: #d81b60;
+    }
+
+    /* HEART ANIMATION */
+    .heart-anim {
+      text-align: center;
+      font-size: 50px;
+      animation: beat 1s infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes beat {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    /* CARD STYLE */
+    .wish-card {
+      background: white;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 15px;
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+
+    .wish-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .wish-card img {
+      height: 90px;
+      width: 90px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .wish-info {
+      flex: 1;
+      margin-left: 15px;
+    }
+
+    .wish-info h5 {
+      font-weight: bold;
+      color: #c2185b;
+    }
+
+    .price {
+      color: green;
+      font-weight: bold;
+    }
+
+    .remove-btn {
+      background: crimson;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 800px;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar px-4 py-2">
+  <div class="d-flex align-items-center">
+    <span class="fs-3 me-2 text-white">🛍️</span>
+    <span class="brand-title">ShopEase</span>
+  </div>
+
+  <div class="nav-buttons">
+    <a href="index.html" class="nav-btn">Home</a>
+    <a href="cart.html" class="nav-btn">Cart</a>
+    <a href="wishlist.html" class="nav-btn">Wishlist</a>
+    <a href="orders.html" class="nav-btn">Orders</a>
+    <a href="profile.html" class="nav-btn">Profile</a>
+  </div>
+</nav>
+
+<!-- TITLE -->
+<div class="heart-anim">❤️</div>
+<div class="wishlist-title">Your Wishlist</div>
+
+<!-- ITEMS -->
+<div class="container" id="wishlistItems"></div>
+
+<script>
+    const path = window.location.pathname;
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  if (btn.href.includes(path)) {
+    btn.style.background = "white";
+    btn.style.color = "#1565c0";
+  }
+});
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+async function loadWishlist(){
+  const res = await fetch(`http://localhost:5000/wishlist/${user._id}`);
+  const data = await res.json();
+
+  let html = "";
+
+  data.forEach(item => {
+    html += `
+      <div class="wish-card">
+        <img src="${item.image}" />
+
+        <div class="wish-info">
+          <h5>${item.name}</h5>
+          <div class="price">₹${item.price}</div>
+        </div>
+
+        <button class="remove-btn" onclick="removeItem('${item._id}')">
+          Remove
+        </button>
+      </div>
+    `;
+  });
+
+  document.getElementById("wishlistItems").innerHTML = html;
+}
+
+async function removeItem(id){
+  await fetch(`http://localhost:5000/wishlist/${id}`, {
+    method: "DELETE"
+  });
+
+  loadWishlist();
+}
+
+loadWishlist();
+</script>
+
+</body>
+</html>
